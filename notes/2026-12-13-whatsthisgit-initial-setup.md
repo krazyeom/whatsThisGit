@@ -39,6 +39,10 @@ GitHub 저장소 URL을 입력받아 프로젝트의 목적, 해결하는 문제
   * `scripts/restart.sh`: PM2 프로세스 재시작
   * `scripts/status.sh`: 프로세스 및 38291 포트 청취 상태 확인
 
+### D. 전역 안티그라비티 룰 반영 및 커스텀 파비콘 구축 (`src/app/icon.tsx`, `icon.svg`, `apple-icon.tsx`)
+* **전역 규칙 추가**: `~/.gemini/GEMINI.md`에 웹 프로젝트 생성 시 Next.js 기본 파비콘 삭제 및 맞춤 파비콘 제작을 강제하는 5번 원칙을 신설.
+* **프로젝트 파비콘 구현**: 기본 Vercel 파비콘을 배제하고, 서비스 시그니처 엑센트 `#E09F3E` 및 `W` 엠블럼을 담은 App Router 동적 파비콘(`src/app/icon.tsx`, `src/app/apple-icon.tsx`) 및 고해상도 벡터 파비콘(`src/app/icon.svg`)을 제작하여 브라우저에 등록.
+
 ---
 
 ## 3. 트러블슈팅 및 대응

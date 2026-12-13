@@ -11,6 +11,7 @@ WhatsThisGit은 복잡한 GitHub 저장소 주소를 전달받아, 해당 프로
 * **프레임워크**: Next.js 15 (App Router, React 19)
 * **스타일링**: Tailwind CSS v4, Motion (구 Framer Motion)
 * **아이콘**: Phosphor Icons (`@phosphor-icons/react`)
+* **파비콘(Favicon)**: Next.js 기본 파비콘 배제 및 전용 동적/벡터 파비콘 (`src/app/icon.tsx`, `src/app/icon.svg`, `src/app/apple-icon.tsx`)
 * **프로세스 관리**: PM2 (Cluster / Fork 모드)
 * **할당 포트**: `38291` (고정 난수 포트)
 
