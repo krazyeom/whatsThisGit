@@ -118,14 +118,15 @@ export default function Home() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-10 flex flex-col gap-10">
         {/* Hero Search Section - Expanded width for seamless headlines */}
         <section className="flex flex-col items-center text-center max-w-4xl lg:max-w-5xl mx-auto pt-6 pb-2 w-full">
-          <h1 className="text-3xl sm:text-5xl lg:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight break-keep">
-            깃헙 주소만 넣으면{" "}
+          <h1 className="text-3xl sm:text-5xl lg:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
+            <span className="inline-block">깃헙 주소만 넣으면</span>{" "}
             <span className="text-emerald-400 inline-block whitespace-nowrap">1초 만에</span>
-            <br />
-            무슨 프로젝트인지 알려드립니다
+            <br className="hidden sm:inline" />
+            <span className="inline-block">무슨 프로젝트인지 알려드립니다</span>
           </h1>
-          <p className="text-zinc-400 text-sm sm:text-base lg:text-lg max-w-3xl mb-8 leading-relaxed break-keep">
-            방대한 외국어 README를 직접 읽지 않아도, 핵심 가치와 기술 스택을 한국어로 명쾌하게 요약 및 번역해드립니다.
+          <p className="text-zinc-400 text-sm sm:text-base lg:text-lg mb-8 leading-relaxed sm:whitespace-nowrap">
+            <span className="inline-block">방대한 외국어 README를 직접 읽지 않아도,</span>{" "}
+            <span className="inline-block">핵심 가치와 기술 스택을 한국어로 명쾌하게 요약 및 번역해드립니다.</span>
           </p>
 
           {/* Input Bar - Expanded to max-w-3xl for full url readability */}
@@ -314,7 +315,10 @@ export default function Home() {
                   <Translate className="w-4 h-4 shrink-0" />
                   <span className="whitespace-nowrap">한줄 핵심 요약</span>
                 </div>
-                <p className="text-lg sm:text-2xl font-bold text-white leading-snug break-keep">
+                <p
+                  className="text-lg sm:text-2xl font-bold text-white leading-snug break-keep"
+                  style={{ wordBreak: "keep-all" }}
+                >
                   {result.summary.oneLiner}
                 </p>
 
@@ -325,7 +329,10 @@ export default function Home() {
                   </div>
                 )}
 
-                <p className="text-sm sm:text-base text-zinc-300 mt-3.5 leading-relaxed break-keep">
+                <p
+                  className="text-sm sm:text-base text-zinc-300 mt-3.5 leading-relaxed break-keep"
+                  style={{ wordBreak: "keep-all" }}
+                >
                   {result.summary.whatItIs}
                 </p>
 

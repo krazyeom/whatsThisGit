@@ -59,7 +59,7 @@ GitHub 저장소 URL을 입력받아 프로젝트의 목적, 해결하는 문제
 
 ### G. 한국어 단어 단위 줄바꿈(`break-keep`) 및 넉넉한 데스크톱 뷰포트 너비 확장 (`GEMINI.md` 8번 반영)
 * **어색한 줄바꿈 원천 방지**: 한국어 단어가 글자 중간에서 1~2자 남기고 잘리는 현상을 막기 위해 `globals.css` 및 본문에 `word-break: keep-all;`(`break-keep`)을 전역 적용.
-* **PC 컨테이너 너비 확장**: 데스크톱에서 콘텐츠가 답답하게 좁아지는 문제를 해결하기 위해 메인 레이아웃을 `max-w-7xl`로, 결과 카드를 `max-w-6xl`로 확장하여 시각적 호흡과 쾌적한 가독성 확보.
+* **PC 컨테이너 너비 확장 및 한 줄(`sm:whitespace-nowrap`) 보장**: 데스크톱에서 콘텐츠가 답답하게 좁아지는 문제를 해결하기 위해 메인 레이아웃을 `max-w-7xl`로, 결과 카드를 `max-w-6xl`로 확장하였으며, 히어로 서브타이틀 등 핵심 슬로건에 `sm:whitespace-nowrap`과 의미 절별 `<span className="inline-block">`를 적용하여 1글자 잘림 현상을 원천 박멸.
 * **UI 요소 줄바꿈 방지**: 버튼 라벨, 상태 배지, 숫자 메트릭 칩에 `whitespace-nowrap`을 적용하여 텍스트 접힘 현상 방지.
 
 ### H. 제작자 크레딧(`Created by krazyeom`) 프로필 하이퍼링크 연결 (`GEMINI.md` 9번 반영)
