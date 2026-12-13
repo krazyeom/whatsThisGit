@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   MagnifyingGlass,
@@ -18,6 +18,9 @@ import {
   Users,
   Compass,
   Translate,
+  ClockCounterClockwise,
+  Trash,
+  X,
 } from "@phosphor-icons/react";
 import { AnalyzeResponse } from "@/lib/types";
 
@@ -29,6 +32,19 @@ const SAMPLE_REPOS = [
   { label: "React", url: "facebook/react" },
 ];
 
+const STORAGE_KEY = "whatsthisgit_history_v1";
+
+interface HistoryRecord {
+  fullName: string;
+  owner: string;
+  avatarUrl: string;
+  oneLiner: string;
+  stars: number;
+  primaryLanguage: string | null;
+  htmlUrl: string;
+  analyzedAt: string;
+}
+
 export default function Home() {
   const [inputUrl, setInputUrl] = useState("");
   const [loading, setLoading] = useState(false);
@@ -37,10 +53,86 @@ export default function Home() {
   const [copied, setCopied] = useState(false);
   const [showReadme, setShowReadme] = useState(false);
   const [showOriginal, setShowOriginal] = useState(false);
+  const [history, setHistory] = useState<HistoryRecord[]>([]);
+  const [historyReady, setHistoryReady] = useState(false);
+  const [historyWarning, setHistoryWarning] = useState<string | null>(null);
+
+  // Load history from localStorage on client mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setHistory(parsed.filter((item): item is HistoryRecord =>
+            typeof item === "object" && item !== null &&
+            typeof item.fullName === "string" && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(item.fullName) &&
+            typeof item.owner === "string" &&
+            typeof item.avatarUrl === "string" && /^https:\/\/avatars\.githubusercontent\.com\//.test(item.avatarUrl) &&
+            typeof item.oneLiner === "string" &&
+            typeof item.stars === "number" && Number.isFinite(item.stars) &&
+            (item.primaryLanguage === null || typeof item.primaryLanguage === "string") &&
+            typeof item.htmlUrl === "string" &&
+            typeof item.analyzedAt === "string"
+          ));
+        }
+      }
+    } catch (e) {
+      setHistoryWarning("기록을 불러오지 못했습니다. 브라우저 저장소 설정을 확인해 주세요.");
+    } finally {
+      setHistoryReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!historyReady) return;
+    try {
+      if (history.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      setHistoryWarning("기록을 브라우저에 저장하지 못했습니다. 새로고침하면 변경 사항이 사라질 수 있습니다.");
+    }
+  }, [history, historyReady]);
+
+  const saveToHistory = (data: AnalyzeResponse) => {
+    if (!data.metadata || !data.summary) return;
+
+    const newRecord: HistoryRecord = {
+      fullName: data.metadata.fullName,
+      owner: data.metadata.owner,
+      avatarUrl: data.metadata.avatarUrl,
+      oneLiner: data.summary.oneLiner,
+      stars: data.metadata.stars,
+      primaryLanguage: data.metadata.primaryLanguage,
+      htmlUrl: data.metadata.htmlUrl,
+      analyzedAt: new Date().toLocaleDateString("ko-KR", {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    };
+
+    setHistory((prev) => {
+      // Remove existing item with same fullName
+      const filtered = prev.filter(
+        (item) => item.fullName.toLowerCase() !== newRecord.fullName.toLowerCase()
+      );
+      return [newRecord, ...filtered];
+    });
+  };
+
+  const deleteHistoryItem = (fullName: string) => {
+    setHistory((prev) => prev.filter(
+      (item) => item.fullName.toLowerCase() !== fullName.toLowerCase()
+    ));
+  };
+
+  const clearAllHistory = () => setHistory([]);
 
   const handleAnalyze = async (targetUrl?: string) => {
     const urlToAnalyze = targetUrl || inputUrl;
-    if (!urlToAnalyze.trim()) return;
+    if (!urlToAnalyze.trim() || loading || !historyReady) return;
 
     setLoading(true);
     setError(null);
@@ -61,6 +153,7 @@ export default function Home() {
 
       setResult(data);
       if (targetUrl) setInputUrl(targetUrl);
+      saveToHistory(data);
     } catch (err: any) {
       setError(err.message || "저장소를 분석하는 중 문제가 발생했습니다.");
     } finally {
@@ -486,6 +579,89 @@ export default function Home() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Search History Section - Persistent search records */}
+        {historyWarning && <p role="status" className="mx-auto max-w-6xl text-sm text-zinc-300">{historyWarning}</p>}
+        {history.length > 0 && (
+          <section className="max-w-5xl lg:max-w-6xl mx-auto w-full pt-4">
+            <div className="flex items-center justify-between gap-4 mb-4 pb-3 border-b border-zinc-800/80">
+              <div className="flex items-center gap-2 text-zinc-200 font-semibold text-sm sm:text-base">
+                <ClockCounterClockwise weight="bold" className="w-4 h-4 text-emerald-400" />
+                <span>최근 분석한 저장소 기록</span>
+                <span className="text-xs px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 font-mono">
+                  {history.length}
+                </span>
+              </div>
+              <button
+                onClick={clearAllHistory}
+                className="text-xs text-zinc-500 hover:text-red-400 transition flex items-center gap-1 font-mono cursor-pointer active:scale-[0.98]"
+              >
+                <Trash className="w-3.5 h-3.5" />
+                <span>전체 삭제</span>
+              </button>
+            </div>
+
+            <p className="mb-4 text-sm text-zinc-400 break-keep">이 브라우저에 저장됩니다. 저장소를 선택하면 최신 내용을 다시 분석합니다.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {history.map((item) => (
+                <div
+                  key={item.fullName}
+                  className="group p-4 rounded-xl bg-zinc-900/60 hover:bg-zinc-800/70 border border-zinc-800/80 hover:border-emerald-500/50 transition shadow-sm cursor-pointer relative flex flex-col justify-between gap-2.5 active:scale-[0.99]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleAnalyze(item.fullName)}
+                    disabled={loading}
+                    aria-label={`${item.fullName} 다시 분석`}
+                    className="absolute inset-0 rounded-xl focus-visible:outline-2 focus-visible:outline-emerald-400 disabled:cursor-wait"
+                  />
+                  <div className="flex items-start justify-between gap-3 pointer-events-none">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.avatarUrl}
+                        alt={item.owner}
+                        className="w-8 h-8 rounded-lg border border-zinc-700/60 bg-zinc-800 object-cover shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-white group-hover:text-emerald-400 transition truncate">
+                          {item.fullName}
+                        </p>
+                        <p className="text-[11px] text-zinc-500 font-mono">
+                          {item.analyzedAt}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => deleteHistoryItem(item.fullName)}
+                      aria-label={`${item.fullName} 기록 삭제`}
+                      title="기록에서 삭제"
+                      className="relative z-10 pointer-events-auto p-2 rounded text-zinc-400 hover:text-red-400 hover:bg-zinc-800 transition cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed break-keep">
+                    {item.oneLiner}
+                  </p>
+
+                  <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500 pt-2 border-t border-zinc-800/60">
+                    <div className="flex items-center gap-1.5">
+                      <Star weight="fill" className="w-3 h-3 text-emerald-400" />
+                      <span>{item.stars.toLocaleString()}</span>
+                    </div>
+                    {item.primaryLanguage && (
+                      <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">
+                        {item.primaryLanguage}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       {/* Clean Production Footer - Generous max-w-7xl layout */}
