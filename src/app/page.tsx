@@ -486,8 +486,15 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-zinc-400">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-medium text-zinc-400 whitespace-nowrap">
-              Created b<span className="text-emerald-400 font-bold">y</span> kraz
-              <span className="text-emerald-400 font-bold">y</span>eom
+              Created b<span className="text-emerald-400 font-bold">y</span>{" "}
+              <a
+                href="https://github.com/krazyeom"
+                target="_blank"
+                rel="noreferrer"
+                className="text-zinc-300 hover:text-white transition underline underline-offset-4 decoration-zinc-700 hover:decoration-emerald-400 font-medium"
+              >
+                kraz<span className="text-emerald-400 font-bold">y</span>eom
+              </a>
             </span>
             <span className="text-zinc-700">|</span>
             <span className="whitespace-nowrap">
