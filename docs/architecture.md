@@ -1,0 +1,96 @@
+# <span style="color:#E09F3E">W</span>hat<span style="color:#E09F3E">s</span>ThisGit 기술 아키텍처 및 시스템 가이드
+
+본 문서는 **WhatsThisGit** 서비스의 내부 구조, 분석 파이프라인, 포트 바인딩 및 운영 스크립트 명세를 정리한 기술 참조 문서입니다.
+
+---
+
+## 1. 시스템 개요
+
+WhatsThisGit은 복잡한 GitHub 저장소 주소를 전달받아, 해당 프로젝트의 존재 목적, 해결하는 문제, 핵심 기능, 기술 스택 및 설치 스니펫을 실시간으로 분석해 제공하는 개발자용 유틸리티 웹 서비스입니다.
+
+* **프레임워크**: Next.js 15 (App Router, React 19)
+* **스타일링**: Tailwind CSS v4, Motion (구 Framer Motion)
+* **아이콘**: Phosphor Icons (`@phosphor-icons/react`)
+* **프로세스 관리**: PM2 (Cluster / Fork 모드)
+* **할당 포트**: `38291` (고정 난수 포트)
+
+---
+
+## 2. 분석 파이프라인 구조
+
+```
+[클라이언트 UI]
+       │
+       ▼  POST /api/analyze { url }
+[API 엔드포인트: src/app/api/analyze/route.ts]
+       │
+       ├─ 1. parseRepoUrl() : URL 정규화 (다양한 github url 포맷 지원)
+       ├─ 2. fetchGitHubRepo() : GitHub REST API 메타데이터 + README Base64 디코딩
+       ├─ 3. analyzeHeuristically() : 고성능 마크다운 섹션 및 휴리스틱 분석
+       └─ 4. summarizeWithAI() : (선택 사항) Gemini/OpenAI 환경변수 존재 시 심층 요약 강화
+       │
+       ▼
+[구조화된 AnalysisSummary JSON 반환]
+```
+
+### A. URL 정규화 (`src/lib/github.ts`)
+* `https://github.com/owner/repo`
+* `github.com/owner/repo`
+* `owner/repo` (약칭)
+* `.git` 접미사 및 하위 트리 경로(`tree/main/...`) 자동 정제
+
+### B. 메타데이터 및 README 수집
+* GitHub REST API를 호출하여 스타, 포크, 이슈 수, 기본 브랜치, 토픽 태그, 라이선스를 획득합니다.
+* `GITHUB_TOKEN` 환경 변수가 설정된 경우 최대 시간당 5,000회, 미설정 시 IP 기반 60회의 요청 한도가 적용됩니다.
+* `package.json` 등 매니페스트 파일을 원격 조회하여 주요 프레임워크와 의존 라이브러리를 자동 감지합니다.
+
+### C. 하이브리드 요약 엔진
+* **내장 정밀 휴리스틱**: 외부 API 키가 없어도 README의 주요 섹션(About, Features, Overview, Quick Start 코드 블록)을 즉시 파싱하여 결과를 도출합니다.
+* **AI 강화 모드**: `GEMINI_API_KEY` 또는 `OPENAI_API_KEY`가 환경 변수에 제공될 경우, LLM을 통해 정교한 한국어 요약문과 페르소나별 타깃을 보강합니다.
+
+---
+
+## 3. UI/UX 디자인 원칙 (Anti-Slop Directives)
+
+* **Linear-Style Devtool Aesthetic**: 불필요한 보라색 그라데이션과 반복되는 카드 나열을 지양하고, 다크 차콜(`#090a0b`) 배경과 미세한 경계선(`border-zinc-800`), Geist 폰트로 가독성을 극대화했습니다.
+* **비대칭 벤토 그리드**: 동일한 3단 카드가 아닌, 가치 제안 / 기술 스택 칩 / 타깃 및 터미널 스니펫으로 시각적 리듬을 분배했습니다.
+* **브랜드 시그니처 강조 규칙**: 타이틀 및 핵심 브랜드 단어 내의 `W`, `S`, `Y` 글자에 앰버 골드(`#E09F3E`) 컬러를 부여하여 시각적 정체성을 확립했습니다.
+
+---
+
+## 4. 운영 및 스크립트 인터페이스 (`scripts/`)
+
+프로젝트 루트의 `scripts/` 디렉토리에 시스템 제어 쉘 스크립트가 구성되어 있습니다:
+
+| 스크립트 | 역할 | 실행 명령어 |
+| :--- | :--- | :--- |
+| `scripts/build.sh` | Next.js 프로덕션 최적화 빌드 수행 | `./scripts/build.sh` |
+| `scripts/start.sh` | 빌드 검증 후 PM2 프로세스 등록 및 기동 (포트: 38291) | `./scripts/start.sh` |
+| `scripts/stop.sh` | PM2 프로세스 안전 중지 | `./scripts/stop.sh` |
+| `scripts/restart.sh` | PM2 프로세스 재시작 | `./scripts/restart.sh` |
+| `scripts/status.sh` | PM2 인스턴스 정보 및 38291 포트 청취 상태 점검 | `./scripts/status.sh` |
+
+---
+
+## 5. PM2 프로세스 설정 (`ecosystem.config.cjs`)
+
+```javascript
+module.exports = {
+  apps: [
+    {
+      name: "whats-this-git",
+      script: "node_modules/next/dist/bin/next",
+      args: "start -p 38291",
+      cwd: "./",
+      instances: 1,
+      autorestart: true,
+      watch: false,
+      max_memory_restart: "500M",
+      env: {
+        NODE_ENV: "production",
+        PORT: 38291,
+      },
+    },
+  ],
+};
+```
