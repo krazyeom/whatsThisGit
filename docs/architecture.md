@@ -14,7 +14,7 @@ WhatsThisGit은 복잡한 GitHub 저장소 주소를 전달받아, 해당 프로
 * **아이콘**: Phosphor Icons (`@phosphor-icons/react`)
 * **파비콘(Favicon)**: Next.js 기본 파비콘 배제 및 전용 동적/벡터 파비콘 (`src/app/icon.tsx`, `src/app/icon.svg`, `src/app/apple-icon.tsx`)
 * **프로세스 관리**: PM2 (Cluster / Fork 모드)
-* **할당 포트**: `38291` (고정 난수 포트, 사용자 화면에는 비노출)
+* **할당 포트**: 로컬 `.env.local`의 `PORT` 환경 변수를 통해 격리 관리 (GitHub 미노출)
 
 ---
 
@@ -28,11 +28,12 @@ WhatsThisGit은 복잡한 GitHub 저장소 주소를 전달받아, 해당 프로
        │
        ├─ 1. parseRepoUrl() : URL 정규화 (다양한 github url 포맷 지원)
        ├─ 2. fetchGitHubRepo() : GitHub REST API 메타데이터 + README Base64 디코딩
-       ├─ 3. analyzeHeuristically() : 고성능 마크다운 섹션 및 휴리스틱 분석
-       └─ 4. summarizeWithAI() : (선택 사항) Gemini/OpenAI 환경변수 존재 시 심층 요약 강화
+       ├─ 3. analyzeHeuristically() : 마크다운 섹션 및 휴리스틱 분석
+       ├─ 4. translateToKorean() : 외국어(영어, 일본어, 중국어 등) 감지 시 한국어 자동 완역
+       └─ 5. summarizeWithAI() : (선택 사항) Gemini/OpenAI 환경변수 존재 시 심층 요약 강화
        │
        ▼
-[구조화된 AnalysisSummary JSON 반환]
+[구조화된 한국어 AnalysisSummary JSON 반환 (원문 대조 옵션 지원)]
 ```
 
 ### A. URL 정규화 (`src/lib/github.ts`)
@@ -68,10 +69,10 @@ WhatsThisGit은 복잡한 GitHub 저장소 주소를 전달받아, 해당 프로
 | 스크립트 | 역할 | 실행 명령어 |
 | :--- | :--- | :--- |
 | `scripts/build.sh` | Next.js 프로덕션 최적화 빌드 수행 | `./scripts/build.sh` |
-| `scripts/start.sh` | 빌드 검증 후 PM2 프로세스 등록 및 기동 (포트: 38291) | `./scripts/start.sh` |
+| `scripts/start.sh` | 빌드 검증 후 PM2 프로세스 등록 및 기동 | `./scripts/start.sh` |
 | `scripts/stop.sh` | PM2 프로세스 안전 중지 | `./scripts/stop.sh` |
 | `scripts/restart.sh` | PM2 프로세스 재시작 | `./scripts/restart.sh` |
-| `scripts/status.sh` | PM2 인스턴스 정보 및 38291 포트 청취 상태 점검 | `./scripts/status.sh` |
+| `scripts/status.sh` | PM2 인스턴스 정보 및 포트 청취 상태 점검 | `./scripts/status.sh` |
 
 ---
 
@@ -83,7 +84,7 @@ module.exports = {
     {
       name: "whats-this-git",
       script: "node_modules/next/dist/bin/next",
-      args: "start -p 38291",
+      args: `start -p ${port}`,
       cwd: "./",
       instances: 1,
       autorestart: true,
@@ -91,7 +92,7 @@ module.exports = {
       max_memory_restart: "500M",
       env: {
         NODE_ENV: "production",
-        PORT: 38291,
+        PORT: port,
       },
     },
   ],

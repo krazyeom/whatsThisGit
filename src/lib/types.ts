@@ -21,7 +21,9 @@ export interface RepoMetadata {
 
 export interface AnalysisSummary {
   oneLiner: string;
+  oneLinerOriginal?: string;
   whatItIs: string;
+  whatItIsOriginal?: string;
   problemsSolved: string[];
   targetAudience: string[];
   keyFeatures: string[];
@@ -37,6 +39,7 @@ export interface AnalysisSummary {
     reason: string;
   };
   engine: "heuristic" | "ai-enhanced";
+  hasTranslation: boolean;
 }
 
 export interface AnalyzeResponse {

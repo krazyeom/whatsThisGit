@@ -1,4 +1,5 @@
 import { RepoMetadata, AnalysisSummary } from "./types";
+import { translateToKorean, translateListToKorean, isAlreadyKorean } from "./translator";
 
 /**
  * 다양한 형식의 GitHub URL 또는 식별자를 { owner, repo }로 파싱합니다.
@@ -8,7 +9,6 @@ export function parseRepoUrl(input: string): { owner: string; repo: string } | n
   const trimmed = input.trim();
 
   // Pattern 1: https://github.com/owner/repo or http://github.com/owner/repo
-  // with optional .git or trailing slash or subpaths
   const webMatch = trimmed.match(
     /^(?:https?:\/\/)?(?:www\.)?github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+?)(?:\.git|\/.*)?$/
   );
@@ -127,19 +127,19 @@ function cleanReadme(readme: string): string {
 }
 
 /**
- * README 및 메타데이터를 휴리스틱 분석하여 프로젝트 요약을 생성합니다.
+ * README 및 메타데이터를 휴리스틱 분석하고, 외국어로 작성된 내용을 한국어로 자동 번역하여 반환합니다.
  */
-export function analyzeHeuristically(
+export async function analyzeHeuristically(
   metadata: RepoMetadata,
   readme: string,
   packageDeps: string[]
-): AnalysisSummary {
+): Promise<AnalysisSummary> {
   const cleaned = cleanReadme(readme);
   const lines = cleaned.split("\n").map((l) => l.trim()).filter(Boolean);
 
   // 1. One-liner 도출
-  let oneLiner = metadata.description?.trim() || "";
-  if (!oneLiner) {
+  let rawOneLiner = metadata.description?.trim() || "";
+  if (!rawOneLiner) {
     const firstMeaningfulLine = lines.find(
       (l) =>
         !l.startsWith("#") &&
@@ -147,11 +147,10 @@ export function analyzeHeuristically(
         !l.toLowerCase().includes("license") &&
         !l.toLowerCase().includes("table of contents")
     );
-    oneLiner = firstMeaningfulLine || `${metadata.fullName} 저장소입니다.`;
+    rawOneLiner = firstMeaningfulLine || `${metadata.fullName} 저장소입니다.`;
   }
 
   // 2. What it is 상세 단락 구성
-  let whatItIs = "";
   const introParagraphs: string[] = [];
   for (const line of lines) {
     if (line.startsWith("#")) {
@@ -163,57 +162,83 @@ export function analyzeHeuristically(
       if (introParagraphs.length >= 3) break;
     }
   }
-  whatItIs = introParagraphs.join(" ") || oneLiner;
+  const rawWhatItIs = introParagraphs.join(" ") || rawOneLiner;
 
   // 3. Key features 추출 (목록 형태 줄 탐색)
-  const keyFeatures: string[] = [];
+  const rawKeyFeatures: string[] = [];
   const listItems = lines.filter((l) => /^[*-]\s+[A-Za-z0-9가-힣]/.test(l));
   for (const item of listItems) {
     const cleanItem = item.replace(/^[*-]\s+/, "").replace(/\*\*/g, "").trim();
     if (cleanItem.length > 10 && cleanItem.length < 150) {
-      keyFeatures.push(cleanItem);
-      if (keyFeatures.length >= 5) break;
+      rawKeyFeatures.push(cleanItem);
+      if (rawKeyFeatures.length >= 5) break;
     }
   }
 
-  // 기본 feature가 없을 경우 fallback
-  if (keyFeatures.length === 0) {
+  if (rawKeyFeatures.length === 0) {
     if (metadata.topics.length > 0) {
-      keyFeatures.push(`태그 기반 지원: ${metadata.topics.slice(0, 4).join(", ")}`);
+      rawKeyFeatures.push(`태그 기반 지원: ${metadata.topics.slice(0, 4).join(", ")}`);
     }
     if (metadata.primaryLanguage) {
-      keyFeatures.push(`${metadata.primaryLanguage} 기반 개발 스택 구성`);
+      rawKeyFeatures.push(`${metadata.primaryLanguage} 기반 개발 스택 구성`);
     }
-    keyFeatures.push("오픈소스 커뮤니티 기여 및 확장 가능한 아키텍처");
+    rawKeyFeatures.push("오픈소스 커뮤니티 기여 및 확장 가능한 아키텍처");
   }
 
   // 4. 해결하는 문제 (Problems Solved)
-  const problemsSolved: string[] = [];
-  if (keyFeatures.length > 0) {
-    problemsSolved.push(keyFeatures[0]);
+  const rawProblemsSolved: string[] = [];
+  if (rawKeyFeatures.length > 0) {
+    rawProblemsSolved.push(rawKeyFeatures[0]);
   }
-  if (keyFeatures.length > 1) {
-    problemsSolved.push(keyFeatures[1]);
+  if (rawKeyFeatures.length > 1) {
+    rawProblemsSolved.push(rawKeyFeatures[1]);
   } else {
-    problemsSolved.push(`${metadata.primaryLanguage || "소프트웨어"} 환경에서의 생산성과 개발 편의성 증대`);
+    rawProblemsSolved.push(`${metadata.primaryLanguage || "소프트웨어"} 환경에서의 생산성과 개발 편의성 증대`);
   }
 
   // 5. Target Audience
-  const targetAudience: string[] = [];
+  const rawTargetAudience: string[] = [];
   if (metadata.primaryLanguage) {
-    targetAudience.push(`${metadata.primaryLanguage} 개발자 및 엔지니어링 팀`);
+    rawTargetAudience.push(`${metadata.primaryLanguage} 개발자 및 엔지니어링 팀`);
   } else {
-    targetAudience.push("소프트웨어 개발자 및 오픈소스 사용자");
+    rawTargetAudience.push("소프트웨어 개발자 및 오픈소스 사용자");
   }
   if (metadata.topics.some((t) => t.includes("cli") || t.includes("tool"))) {
-    targetAudience.push("터미널 및 CLI 기반 자동화 도구를 선호하는 파워 유저");
+    rawTargetAudience.push("터미널 및 CLI 기반 자동화 도구를 선호하는 엔지니어");
   } else if (metadata.topics.some((t) => t.includes("frontend") || t.includes("react") || t.includes("ui"))) {
-    targetAudience.push("현대적인 웹 프론트엔드 인터페이스 구축이 필요한 제작자");
+    rawTargetAudience.push("현대적인 웹 프론트엔드 인터페이스 구축이 필요한 제작자");
   } else {
-    targetAudience.push("해당 도메인의 효율적인 솔루션을 찾는 프로젝트 팀");
+    rawTargetAudience.push("해당 도메인의 효율적인 솔루션을 찾는 프로젝트 팀");
   }
 
-  // 6. Tech Stack 분류
+  // 6. 외국어 감지 및 한국어 자동 번역 수행
+  const needsTranslation =
+    !isAlreadyKorean(rawOneLiner) ||
+    !isAlreadyKorean(rawWhatItIs) ||
+    rawProblemsSolved.some((p) => !isAlreadyKorean(p)) ||
+    rawKeyFeatures.some((f) => !isAlreadyKorean(f));
+
+  let oneLiner = rawOneLiner;
+  let whatItIs = rawWhatItIs;
+  let problemsSolved = rawProblemsSolved;
+  let keyFeatures = rawKeyFeatures;
+  let targetAudience = rawTargetAudience;
+
+  if (needsTranslation) {
+    const [tOneLiner, tWhatItIs, tProblems, tFeatures] = await Promise.all([
+      translateToKorean(rawOneLiner),
+      translateToKorean(rawWhatItIs),
+      translateListToKorean(rawProblemsSolved),
+      translateListToKorean(rawKeyFeatures),
+    ]);
+
+    oneLiner = tOneLiner.translated;
+    whatItIs = tWhatItIs.translated;
+    problemsSolved = tProblems;
+    keyFeatures = tFeatures;
+  }
+
+  // 7. Tech Stack 분류
   const languages: string[] = metadata.primaryLanguage ? [metadata.primaryLanguage] : [];
   const frameworks: string[] = [];
   const tools: string[] = [];
@@ -239,17 +264,24 @@ export function analyzeHeuristically(
     }
   }
 
-  // 7. Quick Start Snippet 탐색 (코드 블록 추출)
+  // 8. Quick Start Snippet 탐색
   let quickStartSnippet: string | null = null;
   const codeBlockMatch = readme.match(/```(?:bash|sh|shell|zsh)?\n([\s\S]*?)```/);
   if (codeBlockMatch && codeBlockMatch[1]) {
     const rawCode = codeBlockMatch[1].trim();
-    if (rawCode.length < 500 && (rawCode.includes("install") || rawCode.includes("clone") || rawCode.includes("npm") || rawCode.includes("cargo") || rawCode.includes("pip"))) {
+    if (
+      rawCode.length < 500 &&
+      (rawCode.includes("install") ||
+        rawCode.includes("clone") ||
+        rawCode.includes("npm") ||
+        rawCode.includes("cargo") ||
+        rawCode.includes("pip"))
+    ) {
       quickStartSnippet = rawCode;
     }
   }
 
-  // 8. Readiness Verdict
+  // 9. Readiness Verdict
   let status: "active" | "experimental" | "mature" | "archived" = "active";
   let reason = "정기적인 커밋과 업데이트가 유지되고 있는 활성 프로젝트입니다.";
 
@@ -266,7 +298,9 @@ export function analyzeHeuristically(
 
   return {
     oneLiner,
+    oneLinerOriginal: rawOneLiner !== oneLiner ? rawOneLiner : undefined,
     whatItIs,
+    whatItIsOriginal: rawWhatItIs !== whatItIs ? rawWhatItIs : undefined,
     problemsSolved,
     targetAudience,
     keyFeatures,
@@ -279,6 +313,7 @@ export function analyzeHeuristically(
     architectureNotes: metadata.topics.length > 0 ? `주요 태그: ${metadata.topics.join(", ")}` : null,
     readinessVerdict: { status, reason },
     engine: "heuristic",
+    hasTranslation: needsTranslation,
   };
 }
 
@@ -301,8 +336,9 @@ export async function summarizeWithAI(
 아래 저장소의 메타데이터와 README 발췌본을 분석하여, 개발자가 한눈에 이 프로젝트가 무엇인지 명확하게 파악할 수 있도록 JSON 형태로 분석 결과를 요약해주세요.
 
 규칙:
-1. 번역투나 상투적인 어구("~에 대해 논의하다", "혁신적인 변화를 이끌다", "매우 중요한 역할을 한다")를 일절 쓰지 말고, 간결하고 담백하며 전문적인 한국어로 작성하십시오.
-2. 사실에 근거하여 명확하게 작성하십시오.
+1. 저장소의 설명과 README가 영어, 중국어, 일본어 등 외국어로 되어 있더라도, 반드시 자연스럽고 유려한 한국어로 번역 및 요약하여 작성하십시오.
+2. 번역투나 상투적인 어구("~에 대해 논의하다", "혁신적인 변화를 이끌다", "매우 중요한 역할을 한다")를 일절 쓰지 말고, 간결하고 담백하며 전문적인 한국어로 작성하십시오.
+3. 사실에 근거하여 명확하게 작성하십시오.
 
 저장소 정보:
 - 이름: ${metadata.fullName}
@@ -316,11 +352,11 @@ ${readme.slice(0, 4000)}
 
 반환할 JSON 스키마 형식 (반드시 유효한 JSON만 반환):
 {
-  "oneLiner": "한 문장 핵심 요약 (이 프로젝트가 무엇인지 직관적으로 정의)",
-  "whatItIs": "이 프로젝트가 하는 일과 작동 방식에 대한 2~3문장 설명",
-  "problemsSolved": ["해결하는 문제 1", "해결하는 문제 2", "해결하는 문제 3"],
-  "targetAudience": ["주요 대상 사용자 1", "주요 대상 사용자 2"],
-  "keyFeatures": ["핵심 기능 1", "핵심 기능 2", "핵심 기능 3", "핵심 기능 4"],
+  "oneLiner": "한 문장 핵심 요약 (반드시 자연스러운 한국어로 번역 및 작성)",
+  "whatItIs": "이 프로젝트가 하는 일과 작동 방식에 대한 2~3문장 설명 (반드시 한국어)",
+  "problemsSolved": ["해결하는 문제 1 (한국어)", "해결하는 문제 2 (한국어)", "해결하는 문제 3 (한국어)"],
+  "targetAudience": ["주요 대상 사용자 1 (한국어)", "주요 대상 사용자 2 (한국어)"],
+  "keyFeatures": ["핵심 기능 1 (한국어)", "핵심 기능 2 (한국어)", "핵심 기능 3 (한국어)", "핵심 기능 4 (한국어)"],
   "techStack": {
     "languages": ["언어 목록"],
     "frameworks": ["프레임워크/라이브러리 목록"],
@@ -354,6 +390,7 @@ ${readme.slice(0, 4000)}
             ...fallbackSummary,
             ...parsed,
             engine: "ai-enhanced",
+            hasTranslation: true,
           };
         }
       }
@@ -379,6 +416,7 @@ ${readme.slice(0, 4000)}
             ...fallbackSummary,
             ...parsed,
             engine: "ai-enhanced",
+            hasTranslation: true,
           };
         }
       }

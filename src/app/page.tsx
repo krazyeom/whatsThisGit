@@ -17,6 +17,7 @@ import {
   Stack,
   Users,
   Compass,
+  Translate,
 } from "@phosphor-icons/react";
 import { AnalyzeResponse } from "@/lib/types";
 
@@ -35,6 +36,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [showReadme, setShowReadme] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false);
 
   const handleAnalyze = async (targetUrl?: string) => {
     const urlToAnalyze = targetUrl || inputUrl;
@@ -43,6 +45,7 @@ export default function Home() {
     setLoading(true);
     setError(null);
     setCopied(false);
+    setShowOriginal(false);
 
     try {
       const res = await fetch("/api/analyze", {
@@ -122,7 +125,7 @@ export default function Home() {
             무슨 프로젝트인지 알려드립니다
           </h1>
           <p className="text-zinc-400 text-sm sm:text-base max-w-xl mb-7 leading-relaxed">
-            방대한 README를 전부 읽지 않아도 핵심 존재 이유, 타깃 사용자, 기술 스택을 명쾌하게 요약해드립니다.
+            방대한 외국어 README를 직접 읽지 않아도, 핵심 가치와 기술 스택을 한국어로 명쾌하게 요약 및 번역해드립니다.
           </p>
 
           {/* Input Bar */}
@@ -241,7 +244,13 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 self-start sm:self-auto">
+                  <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    {result.summary.hasTranslation && (
+                      <span className="text-xs px-2.5 py-1 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-800/60 font-mono flex items-center gap-1">
+                        <Translate weight="bold" className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>한국어 완역</span>
+                      </span>
+                    )}
                     <button
                       onClick={handleCopySummary}
                       className="px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-medium text-zinc-200 transition flex items-center gap-1.5 active:scale-[0.98] cursor-pointer"
@@ -258,9 +267,14 @@ export default function Home() {
                         </>
                       )}
                     </button>
-                    <span className="text-xs px-2.5 py-1 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-800/50 font-mono">
-                      {result.summary.engine === "ai-enhanced" ? "AI 심층 요약" : "정밀 구조 분석"}
-                    </span>
+                    {result.summary.oneLinerOriginal && (
+                      <button
+                        onClick={() => setShowOriginal(!showOriginal)}
+                        className="px-2.5 py-1.5 rounded-md bg-zinc-800/70 hover:bg-zinc-700 border border-zinc-700 text-xs text-zinc-400 hover:text-zinc-200 transition font-mono active:scale-[0.98] cursor-pointer"
+                      >
+                        {showOriginal ? "번역본만 보기" : "원문 대조"}
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -293,22 +307,40 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* One-Liner Box */}
+              {/* One-Liner Box (with Korean Translation & optional original toggle) */}
               <div className="p-6 rounded-xl bg-gradient-to-r from-zinc-900 to-[#101416] border-l-4 border-l-emerald-500 border-y border-r border-zinc-800 shadow-md">
-                <p className="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-1.5">
-                  한줄 핵심 요약
-                </p>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-emerald-400">
+                    <Translate className="w-4 h-4" />
+                    <span>한줄 핵심 요약 (한국어)</span>
+                  </div>
+                </div>
                 <p className="text-lg sm:text-xl font-bold text-white leading-snug">
                   {result.summary.oneLiner}
                 </p>
-                <p className="text-sm text-zinc-300 mt-2.5 leading-relaxed">
+
+                {showOriginal && result.summary.oneLinerOriginal && (
+                  <div className="mt-2 pt-2 border-t border-zinc-800/80 text-xs font-mono text-zinc-400">
+                    <span className="text-zinc-500 font-sans">[원문]: </span>
+                    {result.summary.oneLinerOriginal}
+                  </div>
+                )}
+
+                <p className="text-sm text-zinc-300 mt-3 leading-relaxed">
                   {result.summary.whatItIs}
                 </p>
+
+                {showOriginal && result.summary.whatItIsOriginal && (
+                  <div className="mt-2 text-xs font-mono text-zinc-400 bg-zinc-950/60 p-2.5 rounded border border-zinc-800/60">
+                    <span className="text-zinc-500 font-sans">[원문 상세]: </span>
+                    {result.summary.whatItIsOriginal}
+                  </div>
+                )}
               </div>
 
               {/* Bento Grid: 3 Distinct Cards */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {/* 1. Problems Solved & Key Features */}
+                {/* 1. Problems Solved & Key Features (Translated) */}
                 <div className="p-5 rounded-xl bg-zinc-900/70 border border-zinc-800 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2 text-zinc-300 font-semibold mb-3">
@@ -469,7 +501,7 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-3 text-zinc-500 text-xs">
-            <span>Instant GitHub Repository Summarizer</span>
+            <span>Instant GitHub Repository Summarizer & Translator</span>
           </div>
         </div>
       </footer>

@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       parsed.repo
     );
 
-    const heuristicSummary = analyzeHeuristically(
+    const heuristicSummary = await analyzeHeuristically(
       metadata,
       readmeText,
       packageJsonDeps
