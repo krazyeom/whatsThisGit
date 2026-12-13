@@ -79,19 +79,19 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#090a0b] text-zinc-100 selection:bg-[#E09F3E]/30 selection:text-white">
+    <div className="min-h-[100dvh] flex flex-col bg-[#090a0c] text-zinc-100">
       {/* Top Navigation */}
-      <header className="border-b border-zinc-800/80 bg-[#0c0d0f]/80 backdrop-blur-md sticky top-0 z-50">
+      <header className="border-b border-zinc-800/80 bg-[#0c0e11]/85 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-700/80 flex items-center justify-center text-[#E09F3E] shadow-inner">
-              <Compass weight="duotone" className="w-5 h-5 text-[#E09F3E]" />
+            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-emerald-900/40 flex items-center justify-center text-emerald-400 shadow-sm">
+              <Compass weight="duotone" className="w-5 h-5 text-emerald-400" />
             </div>
             <span className="font-bold text-lg tracking-tight">
-              <span className="text-[#E09F3E]">W</span>hat
-              <span className="text-[#E09F3E]">s</span>ThisGit
+              <span className="text-emerald-400">W</span>hat
+              <span className="text-emerald-400">s</span>ThisGit
             </span>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-zinc-800/90 text-zinc-400 border border-zinc-700/50 font-mono">
+            <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-800/50 font-mono">
               v1.0
             </span>
           </div>
@@ -103,7 +103,7 @@ export default function Home() {
               rel="noreferrer"
               className="text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 transition-all flex items-center gap-1.5 text-zinc-300 hover:text-white active:scale-[0.98]"
             >
-              <GitBranch className="w-4 h-4 text-[#E09F3E]" />
+              <GitBranch className="w-4 h-4 text-emerald-400" />
               <span>GitHub</span>
               <ArrowSquareOut className="w-3.5 h-3.5 text-zinc-400" />
             </a>
@@ -117,7 +117,7 @@ export default function Home() {
         <section className="flex flex-col items-center text-center max-w-3xl mx-auto pt-4 pb-2">
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
             깃헙 주소만 넣으면{" "}
-            <span className="text-[#E09F3E] inline-block">1초 만에</span>
+            <span className="text-emerald-400 inline-block">1초 만에</span>
             <br />
             무슨 프로젝트인지 알려드립니다
           </h1>
@@ -142,13 +142,13 @@ export default function Home() {
                 value={inputUrl}
                 onChange={(e) => setInputUrl(e.target.value)}
                 placeholder="예: https://github.com/vercel/next.js 또는 owner/repo"
-                className="w-full pl-10 pr-4 py-3.5 bg-zinc-900/90 border border-zinc-700/80 rounded-lg text-sm sm:text-base text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#E09F3E] focus:border-[#E09F3E] transition shadow-lg"
+                className="w-full pl-10 pr-4 py-3.5 bg-zinc-900/90 border border-zinc-700/80 rounded-lg text-sm sm:text-base text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition shadow-lg"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-3.5 rounded-lg bg-[#E09F3E] hover:bg-[#d69333] text-zinc-950 font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 shadow-md active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
+              className="px-6 py-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 shadow-md active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
             >
               {loading ? (
                 <div className="w-5 h-5 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin" />
@@ -168,7 +168,7 @@ export default function Home() {
               <button
                 key={sample.url}
                 onClick={() => handleAnalyze(sample.url)}
-                className="text-xs px-2.5 py-1 rounded bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 transition active:scale-[0.98] cursor-pointer"
+                className="text-xs px-2.5 py-1 rounded bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-emerald-300 transition active:scale-[0.98] cursor-pointer"
               >
                 {sample.label}
               </button>
@@ -224,7 +224,7 @@ export default function Home() {
                           {result.metadata.fullName}
                         </h2>
                         {result.metadata.isArchived && (
-                          <span className="text-[11px] px-2 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-800/80 font-mono">
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700 font-mono">
                             ARCHIVED
                           </span>
                         )}
@@ -233,7 +233,7 @@ export default function Home() {
                         href={result.metadata.htmlUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-xs text-zinc-400 hover:text-[#E09F3E] inline-flex items-center gap-1 mt-0.5 transition"
+                        className="text-xs text-zinc-400 hover:text-emerald-400 inline-flex items-center gap-1 mt-0.5 transition"
                       >
                         <span>{result.metadata.htmlUrl}</span>
                         <ArrowSquareOut className="w-3 h-3" />
@@ -258,7 +258,7 @@ export default function Home() {
                         </>
                       )}
                     </button>
-                    <span className="text-xs px-2 py-1 rounded bg-[#E09F3E]/10 text-[#E09F3E] border border-[#E09F3E]/30 font-mono">
+                    <span className="text-xs px-2.5 py-1 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-800/50 font-mono">
                       {result.summary.engine === "ai-enhanced" ? "AI 심층 요약" : "정밀 구조 분석"}
                     </span>
                   </div>
@@ -267,7 +267,7 @@ export default function Home() {
                 {/* Metrics Bar */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
                   <div className="flex items-center gap-2 text-zinc-300">
-                    <Star weight="fill" className="w-4 h-4 text-amber-400" />
+                    <Star weight="fill" className="w-4 h-4 text-emerald-400" />
                     <span className="text-xs font-mono">
                       스타 {result.metadata.stars.toLocaleString()}개
                     </span>
@@ -279,7 +279,7 @@ export default function Home() {
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-zinc-300">
-                    <Code className="w-4 h-4 text-[#E09F3E]" />
+                    <Code className="w-4 h-4 text-emerald-400" />
                     <span className="text-xs font-mono">
                       {result.metadata.primaryLanguage || "다중 언어"}
                     </span>
@@ -294,8 +294,8 @@ export default function Home() {
               </div>
 
               {/* One-Liner Box */}
-              <div className="p-6 rounded-xl bg-gradient-to-r from-zinc-900 to-[#14151a] border-l-4 border-l-[#E09F3E] border-y border-r border-zinc-800 shadow-md">
-                <p className="text-xs font-mono uppercase tracking-wider text-[#E09F3E] mb-1.5">
+              <div className="p-6 rounded-xl bg-gradient-to-r from-zinc-900 to-[#101416] border-l-4 border-l-emerald-500 border-y border-r border-zinc-800 shadow-md">
+                <p className="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-1.5">
                   한줄 핵심 요약
                 </p>
                 <p className="text-lg sm:text-xl font-bold text-white leading-snug">
@@ -312,13 +312,13 @@ export default function Home() {
                 <div className="p-5 rounded-xl bg-zinc-900/70 border border-zinc-800 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2 text-zinc-300 font-semibold mb-3">
-                      <CheckCircle weight="duotone" className="w-5 h-5 text-[#E09F3E]" />
+                      <CheckCircle weight="duotone" className="w-5 h-5 text-emerald-400" />
                       <span className="text-sm">해결하는 문제 및 핵심 가치</span>
                     </div>
                     <ul className="space-y-2 text-xs text-zinc-300">
                       {result.summary.problemsSolved.map((prob, i) => (
                         <li key={i} className="flex items-start gap-2">
-                          <span className="text-[#E09F3E] font-bold mt-0.5">•</span>
+                          <span className="text-emerald-400 font-bold mt-0.5">•</span>
                           <span>{prob}</span>
                         </li>
                       ))}
@@ -341,7 +341,7 @@ export default function Home() {
                 <div className="p-5 rounded-xl bg-zinc-900/70 border border-zinc-800 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2 text-zinc-300 font-semibold mb-3">
-                      <Stack weight="duotone" className="w-5 h-5 text-[#E09F3E]" />
+                      <Stack weight="duotone" className="w-5 h-5 text-emerald-400" />
                       <span className="text-sm">기술 스택 & 생태계</span>
                     </div>
 
@@ -401,13 +401,13 @@ export default function Home() {
                 <div className="p-5 rounded-xl bg-zinc-900/70 border border-zinc-800 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2 text-zinc-300 font-semibold mb-3">
-                      <Users weight="duotone" className="w-5 h-5 text-[#E09F3E]" />
+                      <Users weight="duotone" className="w-5 h-5 text-emerald-400" />
                       <span className="text-sm">추천 대상 사용자</span>
                     </div>
                     <ul className="space-y-1.5 text-xs text-zinc-300 mb-4">
                       {result.summary.targetAudience.map((aud, i) => (
                         <li key={i} className="flex items-start gap-2">
-                          <span className="text-[#E09F3E] font-bold">✓</span>
+                          <span className="text-emerald-400 font-bold">✓</span>
                           <span>{aud}</span>
                         </li>
                       ))}
@@ -450,28 +450,26 @@ export default function Home() {
         </AnimatePresence>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-zinc-800/80 bg-[#0c0d0f] py-6 mt-12">
+      {/* Clean Production Footer (No internal ports, no PM2 labels) */}
+      <footer className="border-t border-zinc-800/80 bg-[#0c0e11] py-6 mt-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
           <div>
             <span className="font-medium text-zinc-400">
-              Created b<span className="text-[#E09F3E] font-bold">y</span> kraz
-              <span className="text-[#E09F3E] font-bold">y</span>eom
+              Created b<span className="text-emerald-400 font-bold">y</span> kraz
+              <span className="text-emerald-400 font-bold">y</span>eom
             </span>
             <span className="mx-2 text-zinc-700">|</span>
             <span>
-              Powered b<span className="text-[#E09F3E] font-bold">y</span>{" "}
+              Powered b<span className="text-emerald-400 font-bold">y</span>{" "}
               <span className="font-bold">
-                <span className="text-[#E09F3E]">W</span>hat
-                <span className="text-[#E09F3E]">s</span>ThisGit
+                <span className="text-emerald-400">W</span>hat
+                <span className="text-emerald-400">s</span>ThisGit
               </span>
             </span>
           </div>
 
-          <div className="flex items-center gap-4 font-mono">
-            <span>Port: 38291</span>
-            <span className="text-zinc-700">•</span>
-            <span>PM2 Controlled</span>
+          <div className="flex items-center gap-3 text-zinc-500 text-xs">
+            <span>Instant GitHub Repository Summarizer</span>
           </div>
         </div>
       </footer>

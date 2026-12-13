@@ -27,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="ko" className="dark">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased selection:bg-[#E09F3E]/30 selection:text-white`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased selection:bg-emerald-500/25 selection:text-emerald-200`}
       >
         {children}
       </body>

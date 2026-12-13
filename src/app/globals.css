@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #090a0b;
+  --background: #090a0c;
   --foreground: #f4f4f5;
-  --accent: #e09f3e;
+  --accent: #10b981;
 }
 
 @theme {
-  --color-brand-accent: #e09f3e;
-  --color-surface-bg: #090a0b;
-  --color-surface-card: #111215;
-  --color-surface-muted: #18191d;
+  --color-brand-accent: #10b981;
+  --color-surface-bg: #090a0c;
+  --color-surface-card: #101215;
+  --color-surface-muted: #16181d;
   --color-border-subtle: #27272a;
 }
 
@@ -28,7 +28,7 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #090a0b;
+  background: #090a0c;
 }
 ::-webkit-scrollbar-thumb {
   background: #27272a;

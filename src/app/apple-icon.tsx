@@ -16,14 +16,14 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#090a0b",
+          backgroundColor: "#090a0c",
           borderRadius: "36px",
-          border: "8px solid #E09F3E",
+          border: "8px solid #10B981",
         }}
       >
         <span
           style={{
-            color: "#E09F3E",
+            color: "#10B981",
             fontSize: "108px",
             fontWeight: 900,
             fontFamily: "sans-serif",

@@ -16,15 +16,15 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#090a0b",
+          backgroundColor: "#090a0c",
           borderRadius: "8px",
-          border: "2px solid #E09F3E",
-          boxShadow: "0 2px 8px rgba(224, 159, 62, 0.25)",
+          border: "2px solid #10B981",
+          boxShadow: "0 2px 8px rgba(16, 185, 129, 0.25)",
         }}
       >
         <span
           style={{
-            color: "#E09F3E",
+            color: "#10B981",
             fontSize: "20px",
             fontWeight: 900,
             fontFamily: "sans-serif",

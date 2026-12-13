@@ -1,4 +1,4 @@
-# <span style="color:#E09F3E">W</span>hat<span style="color:#E09F3E">s</span>ThisGit
+# <span style="color:#10B981">W</span>hat<span style="color:#10B981">s</span>ThisGit
 
 > 깃헙(GitHub) 주소만 넣으면 1초 만에 프로젝트의 존재 이유, 해결하는 문제, 핵심 기능, 기술 스택을 요약해주는 개발자용 유틸리티 서비스입니다.
 
@@ -70,5 +70,5 @@ OPENAI_API_KEY=your_openai_api_key
 
 ## 👤 제작자
 
-Created by kraz<span style="color:#E09F3E; font-weight:bold;">y</span>eom  
+Created by kraz<span style="color:#10B981; font-weight:bold;">y</span>eom  
 GitHub: [https://github.com/krazyeom/whatsThisGit](https://github.com/krazyeom/whatsThisGit)
