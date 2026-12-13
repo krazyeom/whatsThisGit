@@ -20,6 +20,9 @@ body {
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
+  /* 한국어 어설픈 음절 단위 줄바꿈 방지: 단어 단위 줄바꿈 강제 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 /* Custom scrollbar for clean devtool aesthetic */
